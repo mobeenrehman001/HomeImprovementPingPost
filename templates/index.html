@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Home Improvement Quote</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f2f4f7;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 15px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #1677d2;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .consent {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .consent input {
+            width: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Get Your Free Home Improvement Quote</h2>
+
+    <form id="leadForm">
+
+        <label>First Name</label>
+        <input name="first_name" required>
+
+        <label>Last Name</label>
+        <input name="last_name" required>
+
+        <label>Phone Number</label>
+        <input name="phone" type="tel" required>
+
+        <label>Email Address</label>
+        <input name="email" type="email" required>
+
+        <label>ZIP Code</label>
+        <input name="zip_code" required>
+
+        <label>Project Type</label>
+        <select name="project_type" required>
+            <option value="">Select Project</option>
+            <option>Roofing</option>
+            <option>Windows</option>
+            <option>Solar</option>
+            <option>Gutters</option>
+            <option>Siding</option>
+        </select>
+
+        <label>Do you own the property?</label>
+        <select name="homeowner" required>
+            <option value="">Select</option>
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
+        </select>
+
+        <label>When do you plan to start?</label>
+        <select name="timeline" required>
+            <option value="">Select Timeline</option>
+            <option>Immediately</option>
+            <option>Within 30 days</option>
+            <option>Within 3 months</option>
+            <option>Just researching</option>
+        </select>
+
+        <label class="consent">
+            <input type="checkbox" name="consent" required>
+            I agree to the contact and information-sharing terms explained in the privacy notice.
+        </label>
+
+        <button type="submit">Submit My Request</button>
+
+    </form>
+
+    <p id="result"></p>
+
+</div>
+
+<script>
+document.getElementById("leadForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const form = new FormData(this);
+    const data = Object.fromEntries(form.entries());
+    data.consent = form.get("consent") === "on";
+
+    try {
+        const response = await fetch("/leads", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.detail || "Submission failed");
+        }
+
+        document.getElementById("result").innerText =
+            "Lead submitted successfully! Lead ID: " + result.lead_id;
+
+        this.reset();
+
+    } catch (error) {
+        document.getElementById("result").innerText = error.message;
+    }
+});
+</script>
+
+</body>
+</html>
